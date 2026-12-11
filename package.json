@@ -1,0 +1,9 @@
+{
+  "name": "physiocare",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PhysioCare — On-demand home-visit physiotherapy marketplace monorepo",
+  "workspaces": [
+    "apps/*"
+  ]
+}
