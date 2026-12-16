@@ -16,10 +16,8 @@ import TherapistCard from "../../components/cards/TherapistCard.jsx";
 import Button from "../../components/common/Button.jsx";
 import Card from "../../components/common/Card.jsx";
 import Spinner from "../../components/common/Spinner.jsx";
-import {
-  fetchVerifiedTherapistsFromServices,
-  listPublicServices
-} from "../../services/service.service.js";
+import { listPublicServices } from "../../services/service.service.js";
+import { listPublicTherapists } from "../../services/therapist.service.js";
 
 const HOW_IT_WORKS = [
   {
@@ -102,13 +100,13 @@ export default function HomePage() {
     let active = true;
     async function loadFeatured() {
       try {
-        const [svcData, therapistList] = await Promise.all([
+        const [svcData, therapistData] = await Promise.all([
           listPublicServices({ limit: 3 }),
-          fetchVerifiedTherapistsFromServices()
+          listPublicTherapists({ limit: 3 })
         ]);
         if (!active) return;
         setServices(svcData.services || []);
-        setTherapists(therapistList.slice(0, 3));
+        setTherapists(therapistData.therapists || []);
       } catch {
         // Keep public home page resilient even when API is offline.
       } finally {
@@ -126,8 +124,8 @@ export default function HomePage() {
       {/* Hero Section */}
       <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
-          <div className="space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1 text-xs font-semibold text-teal-800">
+          <div className="min-w-0 space-y-6">
+            <span className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1 text-xs font-semibold text-teal-800">
               <ShieldCheck className="h-4 w-4" />
               On-Demand Home-Visit Physiotherapy Marketplace
             </span>

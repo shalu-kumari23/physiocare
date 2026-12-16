@@ -2,6 +2,7 @@ import {
   createServiceForTherapist,
   deleteServiceForTherapist,
   getServiceById,
+  listMyServicesForTherapist,
   listPublicServices,
   listServicesByTherapist,
   updateServiceForTherapist
@@ -41,6 +42,15 @@ export const listTherapistServices = asyncHandler(async (req, res) => {
   return sendSuccess(res, {
     statusCode: 200,
     message: "Therapist services fetched successfully",
+    data: { services }
+  });
+});
+
+export const listMyServices = asyncHandler(async (req, res) => {
+  const services = await listMyServicesForTherapist(req.user._id);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: "Your services fetched successfully",
     data: { services }
   });
 });

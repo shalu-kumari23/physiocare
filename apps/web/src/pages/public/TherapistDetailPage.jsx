@@ -15,7 +15,8 @@ import Button from "../../components/common/Button.jsx";
 import Card from "../../components/common/Card.jsx";
 import Spinner from "../../components/common/Spinner.jsx";
 import { getPublicTherapistAvailability } from "../../services/availability.service.js";
-import { listPublicServices } from "../../services/service.service.js";
+import { listTherapistServices } from "../../services/service.service.js";
+import { getPublicTherapistById } from "../../services/therapist.service.js";
 import {
   extractApiError,
   formatCurrency,
@@ -36,15 +37,15 @@ export default function TherapistDetailPage() {
       setLoading(true);
       setError("");
       try {
-        const [svcData, availData] = await Promise.all([
-          listPublicServices({ therapistId, limit: 50 }),
+        const [therapistProfile, svcs, availData] = await Promise.all([
+          getPublicTherapistById(therapistId),
+          listTherapistServices(therapistId),
           getPublicTherapistAvailability(therapistId)
         ]);
         if (!active) return;
 
-        const list = svcData.services || [];
-        setServices(list);
-        setTherapist(list[0]?.therapist || null);
+        setTherapist(therapistProfile);
+        setServices(svcs || []);
         setAvailability(availData || []);
       } catch (err) {
         if (active) {

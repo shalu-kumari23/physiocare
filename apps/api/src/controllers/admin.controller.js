@@ -1,4 +1,5 @@
 import {
+  getAdminOverview,
   getTherapistByIdForAdmin,
   listBookingsForAdmin,
   listTherapistsForAdmin,
@@ -47,5 +48,14 @@ export const listBookings = asyncHandler(async (req, res) => {
     statusCode: 200,
     message: "Platform bookings fetched successfully",
     data: result
+  });
+});
+
+export const getOverview = asyncHandler(async (_req, res) => {
+  const overview = await getAdminOverview();
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: "Admin overview metrics fetched successfully",
+    data: overview
   });
 });

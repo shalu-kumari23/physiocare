@@ -10,7 +10,10 @@ export function errorHandler(err, _req, res, _next) {
   let message = err.message || "Internal server error";
   let errors = err.errors || undefined;
 
-  if (err.name === "ValidationError") {
+  if (err.type === "entity.parse.failed") {
+    statusCode = 400;
+    message = "Invalid JSON request body.";
+  } else if (err.name === "ValidationError") {
     statusCode = 400;
     const details = Object.values(err.errors).map((e) => ({
       field: e.path,

@@ -34,9 +34,7 @@ export const updateVerificationSchema = z.object({
   body: z
     .object({
       status: z.enum(["under_review", "verified", "rejected"], {
-        errorMap: () => ({
-          message: "Verification status must be under_review, verified, or rejected"
-        })
+        error: "Verification status must be under_review, verified, or rejected"
       }),
       notes: z.string().trim().max(500).optional().default("")
     })

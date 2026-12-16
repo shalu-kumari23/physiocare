@@ -27,7 +27,7 @@ export const registerSchema = z
       ),
     confirmPassword: z.string().min(1, "Please confirm your password"),
     role: z.enum(["patient", "therapist"], {
-      errorMap: () => ({ message: "Please select Patient or Physiotherapist" })
+      error: "Please select Patient or Physiotherapist"
     })
   })
   .refine((data) => data.password === data.confirmPassword, {

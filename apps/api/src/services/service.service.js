@@ -5,6 +5,10 @@ import ApiError from "../utils/ApiError.js";
 const PUBLIC_THERAPIST_FIELDS =
   "user qualification specialization yearsOfExperience clinicAddress city state consultationFee description verificationStatus";
 
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 async function getTherapistProfileForUser(userId) {
   const profile = await TherapistProfile.findOne({ user: userId });
   if (!profile) {
@@ -57,7 +61,7 @@ export async function listPublicServices({
     therapistFilter._id = therapistId;
   }
   if (city) {
-    therapistFilter.city = { $regex: city, $options: "i" };
+    therapistFilter.city = { $regex: escapeRegex(city), $options: "i" };
   }
 
   const verifiedTherapists = await TherapistProfile.find(therapistFilter).select("_id");
@@ -76,7 +80,7 @@ export async function listPublicServices({
   };
 
   if (category) {
-    serviceFilter.category = { $regex: category, $options: "i" };
+    serviceFilter.category = { $regex: escapeRegex(category), $options: "i" };
   }
 
   if (minPrice !== undefined || maxPrice !== undefined) {
@@ -154,6 +158,11 @@ export async function listServicesByTherapist(therapistId) {
   }).sort({ createdAt: -1 });
 
   return services;
+}
+
+export async function listMyServicesForTherapist(userId) {
+  const therapist = await getTherapistProfileForUser(userId);
+  return Service.find({ therapist: therapist._id }).sort({ createdAt: -1 });
 }
 
 export async function updateServiceForTherapist(userId, serviceId, updates) {

@@ -176,8 +176,12 @@ GET http://localhost:5000/api/v1/health
 | Auth | `GET` | `/api/v1/auth/me` | Authenticated | Get current authenticated user |
 | Patient | `GET` | `/api/v1/patients/me` | Patient | Get own patient profile |
 | Patient | `PUT` | `/api/v1/patients/me` | Patient | Update own patient profile |
+| Therapist | `GET` | `/api/v1/therapists` | Public | List/filter verified physiotherapists |
+| Therapist | `GET` | `/api/v1/therapists/:therapistId` | Public | Get verified physiotherapist public profile |
 | Therapist | `GET` | `/api/v1/therapists/me` | Therapist | Get own therapist profile |
 | Therapist | `PUT` | `/api/v1/therapists/me` | Therapist | Update own therapist profile (cannot self-verify) |
+| Therapist | `GET` | `/api/v1/therapists/me/services` | Therapist | List all own services (active & inactive) |
+| Therapist | `GET` | `/api/v1/therapists/me/availability` | Therapist | List own weekly availability schedules |
 | Services | `POST` | `/api/v1/services` | Therapist (Verified) | Publish a physiotherapy service |
 | Services | `GET` | `/api/v1/services` | Public | Browse active services from verified therapists |
 | Services | `GET` | `/api/v1/services/:id` | Public (or Owner/Admin) | Get service details |
@@ -198,6 +202,7 @@ GET http://localhost:5000/api/v1/health
 | Bookings | `PATCH` | `/api/v1/bookings/:id/confirm` | Therapist (Assigned) | Confirm a `requested` booking |
 | Bookings | `PATCH` | `/api/v1/bookings/:id/status` | Therapist (Assigned) | Advance status (`confirmed` -> `en_route` -> `in_progress` -> `completed`) |
 | Bookings | `PATCH` | `/api/v1/bookings/:id/cancel` | Patient / Therapist / Admin | Cancel an eligible booking |
+| Admin | `GET` | `/api/v1/admin/overview` | Admin | Live platform user, verification, service & booking counts |
 | Admin | `GET` | `/api/v1/admin/therapists` | Admin | List therapist profiles (optional `?status=`) |
 | Admin | `GET` | `/api/v1/admin/therapists/:id` | Admin | Inspect single therapist profile |
 | Admin | `PATCH` | `/api/v1/admin/therapists/:id/verification` | Admin | Update verification (`under_review`, `verified`, `rejected`) |

@@ -1,5 +1,10 @@
 import apiClient from "./apiClient.js";
 
+export async function getAdminOverview() {
+  const res = await apiClient.get("/admin/overview");
+  return res.data.data;
+}
+
 export async function listAdminTherapists(params = {}) {
   const cleanParams = Object.fromEntries(
     Object.entries(params).filter(([, val]) => val !== "" && val !== undefined && val !== null)

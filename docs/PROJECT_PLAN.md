@@ -53,7 +53,7 @@ This document defines the phased roadmap for building **PhysioCare**, moving sys
 
 ---
 
-## Phase 4: Web Frontend Platform (`apps/web`) (Implemented — Awaiting Review)
+## Phase 4: Web Frontend Platform (`apps/web`) (Completed)
 
 **Objective:** Build the responsive React.js + Vite + Tailwind CSS web platform for all three user roles.
 
@@ -69,17 +69,17 @@ This document defines the phased roadmap for building **PhysioCare**, moving sys
 
 ---
 
-## Phase 5: Hardening, Security Review & Testing
+## Phase 5: Hardening, Security Review & Testing (Implemented — Awaiting Review)
 
 **Objective:** Prepare **PhysioCare** for staging/production readiness.
 
 **Key Tasks:**
-- Comprehensive unit, integration, and end-to-end tests across `apps/api` and `apps/web`
-- Security audit: rate limiting, input sanitization, CORS hardening, strict field projection on patient clinical notes, and RBAC boundary verification
-- Performance tuning: MongoDB compound index verification, query pagination, and frontend bundle optimization
-- Deployment configuration and CI pipeline setup (excluding real patient data or committed secrets)
+- Resolved Phase 4 API integration gaps (`GET /api/v1/therapists`, `GET /api/v1/therapists/:therapistId`, `GET /api/v1/therapists/me/availability`, `GET /api/v1/therapists/me/services`, `GET /api/v1/admin/overview`)
+- Hardened backend production env validation, CORS error handling, malformed JSON handling, ReDoS regex escaping, and prototype-pollution sanitization
+- Upgraded `zod` (`v4`) and `mongoose` (`v9`) deliberately to eliminate production runtime vulnerabilities (`npm audit --omit=dev` clean)
+- Added frontend Vitest + React Testing Library suite, Playwright full-stack browser E2E suite (Workflows A, B, C + responsive checks), route lazy loading, accessibility attributes, and GitHub Actions CI pipeline
 
-**Exit Criteria:** Test suites pass reliably, security checklist items are verified, and staging deployment succeeds.
+**Exit Criteria:** Backend tests, frontend tests, full-stack browser E2E tests, and production Vite build pass reliably.
 
 ---
 

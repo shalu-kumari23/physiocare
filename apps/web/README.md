@@ -87,6 +87,12 @@ apps/web/
    npm run build
    ```
 
+5. Run frontend unit/integration tests and full-stack browser E2E tests:
+   ```bash
+   npm test       # Vitest + React Testing Library
+   npm run test:e2e  # Playwright full-stack E2E (MongoMemoryReplSet + Express + Vite + Chrome)
+   ```
+
 ---
 
 ## Implemented Features & Backend Alignment

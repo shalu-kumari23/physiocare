@@ -1,19 +1,22 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, ShieldAlert, ShieldCheck, Users } from "lucide-react";
+import {
+  BriefcaseMedical,
+  Calendar,
+  ShieldAlert,
+  ShieldCheck,
+  UserCheck,
+  Users
+} from "lucide-react";
 import Alert from "../../components/common/Alert.jsx";
 import Button from "../../components/common/Button.jsx";
 import Card from "../../components/common/Card.jsx";
 import Spinner from "../../components/common/Spinner.jsx";
-import {
-  listAdminBookings,
-  listAdminTherapists
-} from "../../services/admin.service.js";
+import { getAdminOverview } from "../../services/admin.service.js";
 import { extractApiError } from "../../utils/formatters.js";
 
 export default function AdminOverviewPage() {
-  const [therapistsData, setTherapistsData] = useState(null);
-  const [bookingsData, setBookingsData] = useState(null);
+  const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -23,13 +26,9 @@ export default function AdminOverviewPage() {
       setLoading(true);
       setError("");
       try {
-        const [tRes, bRes] = await Promise.all([
-          listAdminTherapists({ limit: 100 }),
-          listAdminBookings({ limit: 100 })
-        ]);
+        const data = await getAdminOverview();
         if (!active) return;
-        setTherapistsData(tRes);
-        setBookingsData(bRes);
+        setOverview(data);
       } catch (err) {
         if (active) setError(extractApiError(err, "Failed to load admin overview."));
       } finally {
@@ -44,20 +43,16 @@ export default function AdminOverviewPage() {
 
   if (loading) return <Spinner label="Loading admin overview..." />;
 
-  const therapists = therapistsData?.therapists || [];
-  const totalTherapists = therapistsData?.pagination?.total ?? therapists.length;
-  const pendingCount = therapists.filter(
-    (t) => t.verificationStatus === "pending" || t.verificationStatus === "under_review"
-  ).length;
-  const verifiedCount = therapists.filter(
-    (t) => t.verificationStatus === "verified"
-  ).length;
-
-  const bookings = bookingsData?.bookings || [];
-  const totalBookings = bookingsData?.pagination?.total ?? bookings.length;
-  const activeBookings = bookings.filter((b) =>
-    ["requested", "confirmed", "en_route", "in_progress"].includes(b.status)
-  ).length;
+  const users = overview?.users || {};
+  const verifications = overview?.verifications || {};
+  const bookings = overview?.bookings || {};
+  const pendingOrReview =
+    (verifications.pending || 0) + (verifications.under_review || 0);
+  const activeBookings =
+    (bookings.requested || 0) +
+    (bookings.confirmed || 0) +
+    (bookings.en_route || 0) +
+    (bookings.in_progress || 0);
 
   return (
     <div className="space-y-8">
@@ -65,7 +60,7 @@ export default function AdminOverviewPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Admin Overview</h1>
           <p className="text-sm text-slate-600">
-            Platform governance metrics derived directly from live Admin APIs.
+            Live platform metrics from <code>/api/v1/admin/overview</code>.
           </p>
         </div>
         <div className="flex gap-2">
@@ -82,37 +77,54 @@ export default function AdminOverviewPage() {
 
       {error && <Alert type="error">{error}</Alert>}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Card className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-medium uppercase text-slate-500">
-            <span>Total Therapists</span>
-            <Users className="h-4 w-4 text-teal-600" />
+            <span>Total Patients</span>
+            <Users className="h-4 w-4 text-sky-600" />
           </div>
-          <p className="text-3xl font-bold text-slate-900">{totalTherapists}</p>
-          <p className="text-xs text-slate-500">Registered therapist profiles</p>
+          <p className="text-3xl font-bold text-slate-900">
+            {users.totalPatients ?? 0}
+          </p>
+          <p className="text-xs text-slate-500">Registered patient accounts</p>
         </Card>
 
         <Card className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-medium uppercase text-slate-500">
-            <span>Pending / Under Review</span>
+            <span>Total Therapists</span>
+            <UserCheck className="h-4 w-4 text-teal-600" />
+          </div>
+          <p className="text-3xl font-bold text-slate-900">
+            {users.totalTherapists ?? 0}
+          </p>
+          <p className="text-xs text-slate-500">
+            {verifications.verified ?? 0} verified
+          </p>
+        </Card>
+
+        <Card className="space-y-1.5">
+          <div className="flex items-center justify-between text-xs font-medium uppercase text-slate-500">
+            <span>Pending Review</span>
             <ShieldAlert className="h-4 w-4 text-amber-600" />
           </div>
-          <p className="text-3xl font-bold text-slate-900">{pendingCount}</p>
+          <p className="text-3xl font-bold text-slate-900">{pendingOrReview}</p>
           <Link
             to="/admin/verifications"
             className="inline-block text-xs font-semibold text-teal-600 hover:underline"
           >
-            Open verification queue →
+            Open queue →
           </Link>
         </Card>
 
         <Card className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-medium uppercase text-slate-500">
-            <span>Verified Therapists</span>
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
+            <span>Active Services</span>
+            <BriefcaseMedical className="h-4 w-4 text-teal-600" />
           </div>
-          <p className="text-3xl font-bold text-slate-900">{verifiedCount}</p>
-          <p className="text-xs text-slate-500">Eligible for public listings</p>
+          <p className="text-3xl font-bold text-slate-900">
+            {overview?.services?.totalActive ?? 0}
+          </p>
+          <p className="text-xs text-slate-500">Published marketplace services</p>
         </Card>
 
         <Card className="space-y-1.5">
@@ -120,18 +132,39 @@ export default function AdminOverviewPage() {
             <span>Total Bookings</span>
             <Calendar className="h-4 w-4 text-sky-600" />
           </div>
-          <p className="text-3xl font-bold text-slate-900">{totalBookings}</p>
+          <p className="text-3xl font-bold text-slate-900">
+            {bookings.total ?? 0}
+          </p>
           <p className="text-xs text-slate-500">{activeBookings} currently active</p>
         </Card>
       </div>
 
-      <Alert type="info" title="API Metric Scope">
-        Statistics above reflect live counts from{" "}
-        <code>/api/v1/admin/therapists</code> and{" "}
-        <code>/api/v1/admin/bookings</code>. Dedicated patient-count and user
-        account management endpoints are not yet implemented in the Phase 2/3
-        backend API, so no fabricated patient totals are displayed.
-      </Alert>
+      <Card className="space-y-4">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="h-5 w-5 text-teal-600" />
+          <h2 className="text-base font-semibold text-slate-900">
+            Booking Lifecycle Breakdown
+          </h2>
+        </div>
+        <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            ["Requested", bookings.requested ?? 0],
+            ["Confirmed", bookings.confirmed ?? 0],
+            ["En Route", bookings.en_route ?? 0],
+            ["In Progress", bookings.in_progress ?? 0],
+            ["Completed", bookings.completed ?? 0],
+            ["Cancelled", bookings.cancelled ?? 0]
+          ].map(([label, count]) => (
+            <div
+              key={label}
+              className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-center"
+            >
+              <p className="text-xs text-slate-500">{label}</p>
+              <p className="mt-1 text-xl font-bold text-slate-900">{count}</p>
+            </div>
+          ))}
+        </div>
+      </Card>
     </div>
   );
 }

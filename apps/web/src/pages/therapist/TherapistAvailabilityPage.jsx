@@ -12,7 +12,7 @@ import { COMMON_TIMEZONES, DAYS_OF_WEEK } from "../../constants/domain.js";
 import {
   createAvailability,
   deleteAvailability,
-  getPublicTherapistAvailability,
+  getMyAvailability,
   updateAvailability
 } from "../../services/availability.service.js";
 import { getMyTherapistProfile } from "../../services/therapist.service.js";
@@ -53,12 +53,12 @@ export default function TherapistAvailabilityPage() {
     setLoading(true);
     setError("");
     try {
-      const prof = await getMyTherapistProfile();
+      const [prof, list] = await Promise.all([
+        getMyTherapistProfile(),
+        getMyAvailability()
+      ]);
       setProfile(prof);
-      if (prof.verificationStatus === "verified") {
-        const list = await getPublicTherapistAvailability(prof._id);
-        setRules(list);
-      }
+      setRules(list || []);
     } catch (err) {
       setError(extractApiError(err, "Failed to load availability."));
     } finally {
@@ -121,10 +121,8 @@ export default function TherapistAvailabilityPage() {
         setSuccess("Availability window added.");
       }
       setModalOpen(false);
-      if (profile?.verificationStatus === "verified") {
-        const fresh = await getPublicTherapistAvailability(profile._id);
-        setRules(fresh);
-      }
+      const fresh = await getMyAvailability();
+      setRules(fresh || []);
     } catch (err) {
       setError(extractApiError(err, "Failed to save availability window."));
     } finally {
@@ -166,9 +164,9 @@ export default function TherapistAvailabilityPage() {
 
       {profile?.verificationStatus !== "verified" && (
         <Alert type="info">
-          You can add recurring availability windows now; existing schedules are
-          listed via the public verified-therapist endpoint once your account is
-          verified.
+          You can configure and review your recurring availability windows now.
+          Patients will see your bookable slots once an administrator verifies
+          your account.
         </Alert>
       )}
 

@@ -50,6 +50,26 @@ export const updatePatientProfileSchema = z
   })
   .strict();
 
+const objectIdRegex = /^[0-9a-fA-F]{24}$/;
+
+export const listPublicTherapistsSchema = z.object({
+  query: z.object({
+    search: z.string().trim().max(100).optional(),
+    city: z.string().trim().max(100).optional(),
+    specialization: z.string().trim().max(150).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(20)
+  })
+});
+
+export const publicTherapistIdSchema = z.object({
+  params: z.object({
+    therapistId: z
+      .string()
+      .regex(objectIdRegex, "Invalid therapist profile ID")
+  })
+});
+
 export const updateTherapistProfileSchema = z
   .object({
     qualification: z.string().trim().max(200).optional(),

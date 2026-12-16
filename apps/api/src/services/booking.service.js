@@ -111,7 +111,7 @@ export async function createBookingForPatient(
         const therapist = await TherapistProfile.findByIdAndUpdate(
           service.therapist,
           { $inc: { bookingSequence: 1 } },
-          { session, new: true }
+          { session, returnDocument: "after" }
         );
 
         if (!therapist) {

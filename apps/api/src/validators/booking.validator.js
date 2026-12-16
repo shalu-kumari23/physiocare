@@ -7,14 +7,14 @@ const objectIdRegex = /^[0-9a-fA-F]{24}$/;
 export const createBookingSchema = z
   .object({
     serviceId: z
-      .string({ required_error: "serviceId is required" })
+      .string({ error: "serviceId is required" })
       .regex(objectIdRegex, "Invalid serviceId"),
     therapistId: z
       .string()
       .regex(objectIdRegex, "Invalid therapistId")
       .optional(),
     appointmentStart: z
-      .string({ required_error: "appointmentStart is required" })
+      .string({ error: "appointmentStart is required" })
       .trim()
       .transform((val, ctx) => {
         const parsed = new Date(val);
@@ -88,10 +88,7 @@ export const updateBookingStatusSchema = z.object({
   body: z
     .object({
       status: z.enum(["confirmed", "en_route", "in_progress", "completed"], {
-        errorMap: () => ({
-          message:
-            "Status must be one of confirmed, en_route, in_progress, or completed"
-        })
+        error: "Status must be one of confirmed, en_route, in_progress, or completed"
       }),
       note: z.string().trim().max(500).optional().default("")
     })

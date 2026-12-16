@@ -75,10 +75,11 @@ PhysioCare/
 
 ## Current Project Status
 
-**Phase 4: Complete Web Frontend Platform (`apps/web`) — Implemented**
+**Phase 5: Hardening, Security Review, Integration & Testing — Implemented**
 
 - **Phase 1 (Project Foundation):** Monorepo layout, `.gitignore`, workspace boundaries, and technical documentation in `docs/` are complete.
 - **Phase 2 (Backend Core):** `apps/api` implements MongoDB/Mongoose connection handling, JWT + `bcrypt` authentication, RBAC (`patient`, `therapist`, `admin`), patient & therapist profile APIs, admin verification with audit logging, and security middleware.
 - **Phase 3 (Services, Availability & Booking Engine):** `apps/api` implements verified-therapist service publishing, timezone-aware weekly availability & blocked dates, open-slot calculation, booking lifecycle state machine, and MongoDB transaction-based double-booking prevention.
-- **Phase 4 (Web Frontend Platform):** `apps/web` implements the React + Vite + Tailwind CSS public marketplace, authentication, and dedicated Patient, Physiotherapist, and Admin dashboards. See [apps/web/README.md](./apps/web/README.md) and [apps/api/README.md](./apps/api/README.md) for local setup.
-- **Upcoming:** Phase 5 (Hardening, Security Review & Testing) and Phase 6 (Mobile Apps) await review and approval.
+- **Phase 4 (Web Frontend Platform):** `apps/web` implements the React + Vite + Tailwind CSS public marketplace, authentication, and dedicated Patient, Physiotherapist, and Admin dashboards.
+- **Phase 5 (Hardening, Testing & Production Readiness):** Added public therapist discovery & private therapist/admin endpoints, deliberate dependency upgrades (`zod` v4, `mongoose` v9), security & bundle-splitting hardening, Vitest frontend tests, Playwright full-stack browser E2E tests, and GitHub Actions CI (`.github/workflows/ci.yml`).
+- **Upcoming:** Phase 6 (Mobile Apps in `apps/patient-mobile` & `apps/therapist-mobile`) awaits review and approval.

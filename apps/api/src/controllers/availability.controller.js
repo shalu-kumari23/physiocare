@@ -4,6 +4,7 @@ import {
   deleteAvailabilityForTherapist,
   deleteBlockedDateForTherapist,
   getAvailableSlotsForTherapist,
+  getMyAvailabilityForTherapist,
   getPublicAvailabilityByTherapist,
   listBlockedDatesForTherapist,
   updateAvailabilityForTherapist
@@ -30,6 +31,15 @@ export const getTherapistAvailability = asyncHandler(async (req, res) => {
   return sendSuccess(res, {
     statusCode: 200,
     message: "Therapist availability fetched successfully",
+    data: { availability }
+  });
+});
+
+export const getMyAvailability = asyncHandler(async (req, res) => {
+  const availability = await getMyAvailabilityForTherapist(req.user._id);
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: "Your availability schedules fetched successfully",
     data: { availability }
   });
 });

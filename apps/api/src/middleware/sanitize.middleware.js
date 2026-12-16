@@ -18,8 +18,14 @@ function sanitizeValue(value) {
 
   const cleaned = {};
   for (const [key, val] of Object.entries(value)) {
-    // Strip MongoDB operators ($...) and dot-notation keys to prevent NoSQL operator injection.
-    if (key.startsWith("$") || key.includes(".")) {
+    // Strip MongoDB operators ($...), dot-notation keys, and prototype pollution keys.
+    if (
+      key.startsWith("$") ||
+      key.includes(".") ||
+      key === "__proto__" ||
+      key === "constructor" ||
+      key === "prototype"
+    ) {
       continue;
     }
     cleaned[key] = sanitizeValue(val);

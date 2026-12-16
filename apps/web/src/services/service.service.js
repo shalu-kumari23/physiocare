@@ -18,6 +18,11 @@ export async function listTherapistServices(therapistId) {
   return res.data.data.services;
 }
 
+export async function listMyServices() {
+  const res = await apiClient.get("/therapists/me/services");
+  return res.data.data.services;
+}
+
 export async function createService(payload) {
   const res = await apiClient.post("/services", payload);
   return res.data.data.service;

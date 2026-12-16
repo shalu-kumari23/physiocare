@@ -22,7 +22,7 @@ const timezoneSchema = z
 export const createAvailabilitySchema = z
   .object({
     dayOfWeek: z.coerce
-      .number({ required_error: "dayOfWeek is required" })
+      .number({ error: "dayOfWeek is required" })
       .int("dayOfWeek must be an integer between 0 and 6")
       .min(0, "dayOfWeek must be between 0 (Sunday) and 6 (Saturday)")
       .max(6, "dayOfWeek must be between 0 (Sunday) and 6 (Saturday)"),
@@ -78,7 +78,7 @@ export const therapistAvailabilityParamSchema = z.object({
 export const createBlockedDateSchema = z
   .object({
     startDateTime: z
-      .string({ required_error: "startDateTime is required" })
+      .string({ error: "startDateTime is required" })
       .trim()
       .transform((val, ctx) => {
         const parsed = new Date(val);
@@ -92,7 +92,7 @@ export const createBlockedDateSchema = z
         return parsed;
       }),
     endDateTime: z
-      .string({ required_error: "endDateTime is required" })
+      .string({ error: "endDateTime is required" })
       .trim()
       .transform((val, ctx) => {
         const parsed = new Date(val);
@@ -130,13 +130,13 @@ export const availableSlotsQuerySchema = z.object({
   }),
   query: z.object({
     date: z
-      .string({ required_error: "date query parameter is required" })
+      .string({ error: "date query parameter is required" })
       .trim()
       .refine((val) => parseDateString(val) !== null, {
         message: "date must be a valid calendar date in YYYY-MM-DD format"
       }),
     serviceId: z
-      .string({ required_error: "serviceId query parameter is required" })
+      .string({ error: "serviceId query parameter is required" })
       .regex(objectIdRegex, "Invalid serviceId"),
     timezone: timezoneSchema.optional()
   })

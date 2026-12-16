@@ -1,6 +1,8 @@
 import AdminAuditLog from "../models/AdminAuditLog.js";
 import Booking from "../models/Booking.js";
+import Service from "../models/Service.js";
 import TherapistProfile from "../models/TherapistProfile.js";
+import User from "../models/User.js";
 import ApiError from "../utils/ApiError.js";
 
 const ALLOWED_TRANSITIONS = {
@@ -146,6 +148,69 @@ export async function listBookingsForAdmin({ status, therapistId, page = 1, limi
       limit,
       total,
       totalPages: Math.ceil(total / limit) || 1
+    }
+  };
+}
+
+export async function getAdminOverview() {
+  const [
+    totalPatients,
+    totalTherapists,
+    totalAdmins,
+    verificationCounts,
+    bookingCounts,
+    totalActiveServices
+  ] = await Promise.all([
+    User.countDocuments({ role: "patient" }),
+    User.countDocuments({ role: "therapist" }),
+    User.countDocuments({ role: "admin" }),
+    TherapistProfile.aggregate([
+      { $group: { _id: "$verificationStatus", count: { $sum: 1 } } }
+    ]),
+    Booking.aggregate([
+      { $group: { _id: "$status", count: { $sum: 1 } } }
+    ]),
+    Service.countDocuments({ isActive: true })
+  ]);
+
+  const verifications = {
+    pending: 0,
+    under_review: 0,
+    verified: 0,
+    rejected: 0
+  };
+  for (const row of verificationCounts) {
+    if (row._id in verifications) {
+      verifications[row._id] = row.count;
+    }
+  }
+
+  const bookings = {
+    total: 0,
+    requested: 0,
+    confirmed: 0,
+    en_route: 0,
+    in_progress: 0,
+    completed: 0,
+    cancelled: 0
+  };
+  for (const row of bookingCounts) {
+    if (row._id in bookings) {
+      bookings[row._id] = row.count;
+      bookings.total += row.count;
+    }
+  }
+
+  return {
+    users: {
+      totalPatients,
+      totalTherapists,
+      totalAdmins
+    },
+    verifications,
+    bookings,
+    services: {
+      totalActive: totalActiveServices
     }
   };
 }

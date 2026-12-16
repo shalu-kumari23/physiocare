@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  getOverview,
   getTherapistById,
   listBookings,
   listTherapists,
@@ -19,6 +20,7 @@ const router = Router();
 
 router.use(protect, authorize("admin"));
 
+router.get("/overview", getOverview);
 router.get("/therapists", validate(listTherapistsSchema), listTherapists);
 router.get("/therapists/:id", validate(therapistIdSchema), getTherapistById);
 router.patch(

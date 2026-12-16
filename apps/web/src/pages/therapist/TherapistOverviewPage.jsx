@@ -17,7 +17,7 @@ import Spinner from "../../components/common/Spinner.jsx";
 import { VERIFICATION_STATUS_META } from "../../constants/domain.js";
 import useAuth from "../../hooks/useAuth.js";
 import { listMyBookings } from "../../services/booking.service.js";
-import { listTherapistServices } from "../../services/service.service.js";
+import { listMyServices } from "../../services/service.service.js";
 import { getMyTherapistProfile } from "../../services/therapist.service.js";
 import { extractApiError } from "../../utils/formatters.js";
 
@@ -36,20 +36,17 @@ export default function TherapistOverviewPage() {
       setLoading(true);
       setError("");
       try {
-        const [prof, upcomingRes, requestedRes] = await Promise.all([
+        const [prof, upcomingRes, requestedRes, mySvcs] = await Promise.all([
           getMyTherapistProfile(),
           listMyBookings({ upcoming: true, limit: 10 }),
-          listMyBookings({ status: "requested", limit: 20 })
+          listMyBookings({ status: "requested", limit: 20 }),
+          listMyServices()
         ]);
         if (!active) return;
         setProfile(prof);
         setUpcoming(upcomingRes.bookings || []);
         setRequestedCount(requestedRes.pagination?.total ?? 0);
-
-        if (prof.verificationStatus === "verified") {
-          const svcs = await listTherapistServices(prof._id);
-          if (active) setServicesCount(svcs.length);
-        }
+        setServicesCount((mySvcs || []).filter((s) => s.isActive).length);
       } catch (err) {
         if (active) setError(extractApiError(err, "Failed to load dashboard."));
       } finally {

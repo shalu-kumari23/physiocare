@@ -5,23 +5,23 @@ const objectIdRegex = /^[0-9a-fA-F]{24}$/;
 export const createServiceSchema = z
   .object({
     name: z
-      .string({ required_error: "Service name is required" })
+      .string({ error: "Service name is required" })
       .trim()
       .min(2, "Service name must be at least 2 characters")
       .max(120, "Service name cannot exceed 120 characters"),
     description: z.string().trim().max(1500).optional().default(""),
     category: z
-      .string({ required_error: "Service category is required" })
+      .string({ error: "Service category is required" })
       .trim()
       .min(2, "Service category must be at least 2 characters")
       .max(80, "Service category cannot exceed 80 characters"),
     durationMinutes: z.coerce
-      .number({ required_error: "Service duration is required" })
+      .number({ error: "Service duration is required" })
       .int("Duration must be a whole number of minutes")
       .min(15, "Duration must be at least 15 minutes")
       .max(240, "Duration cannot exceed 240 minutes"),
     price: z.coerce
-      .number({ required_error: "Service price is required" })
+      .number({ error: "Service price is required" })
       .min(0, "Price cannot be negative")
       .max(100000, "Price exceeds allowed limit"),
     currency: z

@@ -98,6 +98,14 @@ export async function getPublicAvailabilityByTherapist(therapistId) {
     .sort({ dayOfWeek: 1, startTime: 1 });
 }
 
+export async function getMyAvailabilityForTherapist(userId) {
+  const therapist = await getTherapistProfileForUser(userId);
+  return TherapistAvailability.find({ therapist: therapist._id }).sort({
+    dayOfWeek: 1,
+    startTime: 1
+  });
+}
+
 export async function updateAvailabilityForTherapist(userId, availabilityId, updates) {
   const therapist = await getTherapistProfileForUser(userId);
   const availability = await TherapistAvailability.findById(availabilityId);

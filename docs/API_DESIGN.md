@@ -86,11 +86,12 @@ This document defines the planned REST API endpoints, role permissions, and payl
 ### 3.4 Physiotherapist Discovery & Profiles (`/api/v1/therapists`)
 | Method | Endpoint | Access | Status | Purpose |
 | :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/therapists` | Public | Implemented (Phase 5) | Search and filter **verified** physiotherapists (`search`, `city`, `specialization`, `page`, `limit`) |
+| `GET` | `/api/v1/therapists/:therapistId` | Public | Implemented (Phase 5) | Get public profile summary of a verified physiotherapist (`404` if unverified; excludes license number & private contact info) |
 | `GET` | `/api/v1/therapists/me` | Therapist | Implemented (Phase 2) | Get own full physiotherapist profile including `verificationStatus` and `verificationHistory` |
 | `PUT` | `/api/v1/therapists/me` | Therapist | Implemented (Phase 2) | Update qualification, specialization, experience, license number, clinic address, fee, and description (cannot modify verification status) |
-| `GET` | `/api/v1/therapists` | Public | Planned (Phase 3) | Search and filter **verified** physiotherapists (`specialization`, `city`/`area`, `minRating`, `maxPrice`, `date`, `page`, `limit`, `sort`) |
-| `GET` | `/api/v1/therapists/:therapistId` | Public | Planned (Phase 3) | Get public profile, services, ratings, and review summary of a verified physiotherapist |
-| `POST` | `/api/v1/therapists/me/credentials` | Therapist | Planned (Phase 3) | Submit/update credential document references for Admin verification |
+| `GET` | `/api/v1/therapists/me/services` | Therapist | Implemented (Phase 5) | List all own services (active & deactivated) regardless of verification status |
+| `GET` | `/api/v1/therapists/me/availability` | Therapist | Implemented (Phase 5) | List own saved weekly availability schedules regardless of verification status |
 
 ---
 
@@ -162,7 +163,7 @@ This document defines the planned REST API endpoints, role permissions, and payl
 | `GET` | `/api/v1/admin/therapists` | Admin | Implemented (Phase 2) | List therapist profiles with optional `?status=`, `page`, and `limit` filters |
 | `GET` | `/api/v1/admin/therapists/:id` | Admin | Implemented (Phase 2) | Inspect full therapist profile and verification history |
 | `PATCH` | `/api/v1/admin/therapists/:id/verification` | Admin | Implemented (Phase 2) | Update `verificationStatus` (`under_review`, `verified`, `rejected`) with notes; records timestamped history and `admin_audit_logs` |
-| `GET` | `/api/v1/admin/overview` | Admin | Planned (Phase 3+) | Dashboard summary counts (users, pending verifications, active bookings) |
+| `GET` | `/api/v1/admin/overview` | Admin | Implemented (Phase 5) | Live dashboard summary counts (`users`, `verifications`, `bookings`, `services`) |
 | `GET` | `/api/v1/admin/bookings` | Admin | Implemented (Phase 3) | Monitor platform bookings with status and therapist filters |
 | `PATCH` | `/api/v1/admin/users/:userId/status` | Admin | Planned (Phase 3+) | Activate or suspend a user account (`isActive`); writes to `admin_audit_logs` |
 | `GET` | `/api/v1/admin/audit-logs` | Admin | Planned (Phase 3+) | View chronological `admin_audit_logs` |

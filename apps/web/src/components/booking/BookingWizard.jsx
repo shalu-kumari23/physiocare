@@ -11,10 +11,8 @@ import {
 import { COMMON_TIMEZONES } from "../../constants/domain.js";
 import { getAvailableSlots } from "../../services/availability.service.js";
 import { createBooking } from "../../services/booking.service.js";
-import {
-  fetchVerifiedTherapistsFromServices,
-  listTherapistServices
-} from "../../services/service.service.js";
+import { listTherapistServices } from "../../services/service.service.js";
+import { listPublicTherapists } from "../../services/therapist.service.js";
 import {
   extractApiError,
   formatCurrency,
@@ -67,9 +65,9 @@ export default function BookingWizard({
     async function loadTherapists() {
       setLoadingTherapists(true);
       try {
-        const list = await fetchVerifiedTherapistsFromServices();
+        const data = await listPublicTherapists({ limit: 100 });
         if (!active) return;
-        setTherapists(list);
+        setTherapists(data.therapists || []);
       } catch (err) {
         if (active) {
           setError(extractApiError(err, "Failed to load verified therapists."));
@@ -131,29 +129,34 @@ export default function BookingWizard({
   );
 
   // Step 4: Fetch available slots from backend
-  const fetchSlots = useCallback(async () => {
-    if (!selectedTherapistId || !selectedServiceId || !date) {
-      return;
-    }
-    setLoadingSlots(true);
-    setError("");
-    setSelectedSlot(null);
-    try {
-      const data = await getAvailableSlots(selectedTherapistId, {
-        date,
-        serviceId: selectedServiceId,
-        timezone
-      });
-      setSlots(data.slots || []);
-      setSlotsLoaded(true);
-    } catch (err) {
-      setSlots([]);
-      setSlotsLoaded(true);
-      setError(extractApiError(err, "Unable to fetch available slots."));
-    } finally {
-      setLoadingSlots(false);
-    }
-  }, [selectedTherapistId, selectedServiceId, date, timezone]);
+  const fetchSlots = useCallback(
+    async ({ preserveError = false } = {}) => {
+      if (!selectedTherapistId || !selectedServiceId || !date) {
+        return;
+      }
+      setLoadingSlots(true);
+      if (!preserveError) {
+        setError("");
+      }
+      setSelectedSlot(null);
+      try {
+        const data = await getAvailableSlots(selectedTherapistId, {
+          date,
+          serviceId: selectedServiceId,
+          timezone
+        });
+        setSlots(data.slots || []);
+        setSlotsLoaded(true);
+      } catch (err) {
+        setSlots([]);
+        setSlotsLoaded(true);
+        setError(extractApiError(err, "Unable to fetch available slots."));
+      } finally {
+        setLoadingSlots(false);
+      }
+    },
+    [selectedTherapistId, selectedServiceId, date, timezone]
+  );
 
   // Reset slot selection whenever inputs change
   useEffect(() => {
@@ -181,10 +184,10 @@ export default function BookingWizard({
     } catch (err) {
       const status = err?.response?.status;
       if (status === 409) {
+        await fetchSlots({ preserveError: true });
         setError(
           "This slot was just reserved by another patient. We have refreshed available slots—please choose another time."
         );
-        await fetchSlots();
       } else {
         setError(extractApiError(err, "Could not submit booking request."));
       }

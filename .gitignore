@@ -17,6 +17,10 @@ build/
 out/
 coverage/
 .vite/
+test-results/
+playwright-report/
+playwright/.cache/
+blob-report/
 
 # Expo / React Native
 .expo/

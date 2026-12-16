@@ -14,7 +14,7 @@ import { SERVICE_CATEGORIES } from "../../constants/domain.js";
 import {
   createService,
   deactivateService,
-  listTherapistServices,
+  listMyServices,
   updateService
 } from "../../services/service.service.js";
 import { getMyTherapistProfile } from "../../services/therapist.service.js";
@@ -47,14 +47,12 @@ export default function TherapistServicesPage() {
     setLoading(true);
     setError("");
     try {
-      const prof = await getMyTherapistProfile();
+      const [prof, list] = await Promise.all([
+        getMyTherapistProfile(),
+        listMyServices()
+      ]);
       setProfile(prof);
-      if (prof.verificationStatus === "verified") {
-        const list = await listTherapistServices(prof._id);
-        setServices(list);
-      } else {
-        setServices([]);
-      }
+      setServices(list || []);
     } catch (err) {
       setError(extractApiError(err, "Failed to load services."));
     } finally {
@@ -189,7 +187,12 @@ export default function TherapistServicesPage() {
             <Card key={svc._id} className="flex flex-col justify-between gap-4">
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-2">
-                  <Badge variant="teal">{svc.category}</Badge>
+                  <div className="flex flex-wrap gap-1.5">
+                    <Badge variant="teal">{svc.category}</Badge>
+                    <Badge variant={svc.isActive ? "success" : "neutral"}>
+                      {svc.isActive ? "Active" : "Inactive"}
+                    </Badge>
+                  </div>
                   <span className="text-lg font-bold text-slate-900">
                     {formatCurrency(svc.price, svc.currency)}
                   </span>

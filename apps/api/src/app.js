@@ -13,8 +13,15 @@ import patientRoutes from "./routes/patient.routes.js";
 import serviceRoutes from "./routes/service.routes.js";
 import therapistRoutes from "./routes/therapist.routes.js";
 
+import ApiError from "./utils/ApiError.js";
+
 const app = express();
 
+if (env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
+app.disable("x-powered-by");
 app.use(helmet());
 
 const allowedOrigins = env.CLIENT_URL.split(",").map((origin) => origin.trim());
@@ -24,7 +31,7 @@ app.use(
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      return callback(new Error("Origin not allowed by CORS"));
+      return callback(new ApiError(403, "Origin not allowed by CORS"));
     },
     credentials: true
   })

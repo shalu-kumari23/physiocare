@@ -5,13 +5,19 @@ import {
   deleteAvailability,
   deleteBlockedDate,
   getAvailableSlots,
+  getMyAvailability,
   getTherapistAvailability,
   listMyBlockedDates,
   updateAvailability
 } from "../controllers/availability.controller.js";
-import { listTherapistServices } from "../controllers/service.controller.js";
+import {
+  listMyServices,
+  listTherapistServices
+} from "../controllers/service.controller.js";
 import {
   getMyTherapistProfile,
+  getPublicTherapist,
+  listPublicTherapists,
   updateMyTherapistProfile
 } from "../controllers/therapist.controller.js";
 import { protect } from "../middleware/auth.middleware.js";
@@ -26,12 +32,19 @@ import {
   therapistAvailabilityParamSchema,
   updateAvailabilitySchema
 } from "../validators/availability.validator.js";
-import { updateTherapistProfileSchema } from "../validators/profile.validator.js";
+import {
+  listPublicTherapistsSchema,
+  publicTherapistIdSchema,
+  updateTherapistProfileSchema
+} from "../validators/profile.validator.js";
 import { therapistServicesParamSchema } from "../validators/service.validator.js";
 
 const router = Router();
 
-// Therapist self-management routes (must be registered before /:therapistId routes).
+// Public verified therapist listing.
+router.get("/", validate(listPublicTherapistsSchema), listPublicTherapists);
+
+// Therapist self-management routes (registered before /:therapistId routes).
 router.get("/me", protect, authorize("therapist"), getMyTherapistProfile);
 router.put(
   "/me",
@@ -40,6 +53,7 @@ router.put(
   validate(updateTherapistProfileSchema),
   updateMyTherapistProfile
 );
+router.get("/me/services", protect, authorize("therapist"), listMyServices);
 
 router.post(
   "/me/availability",
@@ -47,6 +61,12 @@ router.post(
   authorize("therapist"),
   validate(createAvailabilitySchema),
   createAvailability
+);
+router.get(
+  "/me/availability",
+  protect,
+  authorize("therapist"),
+  getMyAvailability
 );
 router.put(
   "/me/availability/:id",
@@ -84,7 +104,7 @@ router.delete(
   deleteBlockedDate
 );
 
-// Public verified-therapist discovery routes.
+// Public verified-therapist discovery & scheduling routes.
 router.get(
   "/:therapistId/services",
   validate(therapistServicesParamSchema),
@@ -99,6 +119,11 @@ router.get(
   "/:therapistId/available-slots",
   validate(availableSlotsQuerySchema),
   getAvailableSlots
+);
+router.get(
+  "/:therapistId",
+  validate(publicTherapistIdSchema),
+  getPublicTherapist
 );
 
 export default router;

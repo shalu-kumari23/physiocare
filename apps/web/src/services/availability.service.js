@@ -10,6 +10,11 @@ export async function getPublicTherapistAvailability(therapistId) {
   return res.data.data.availability;
 }
 
+export async function getMyAvailability() {
+  const res = await apiClient.get("/therapists/me/availability");
+  return res.data.data.availability;
+}
+
 export async function updateAvailability(id, payload) {
   const res = await apiClient.put(`/therapists/me/availability/${id}`, payload);
   return res.data.data.availability;

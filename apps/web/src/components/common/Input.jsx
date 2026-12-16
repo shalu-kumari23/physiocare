@@ -9,6 +9,7 @@ export default function Input({
   ...props
 }) {
   const id = useId();
+  const errorId = `${id}-error`;
   return (
     <div className="space-y-1.5">
       {label && (
@@ -19,6 +20,8 @@ export default function Input({
       <div className="relative">
         <input
           id={id}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? errorId : undefined}
           className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 ${
             error
               ? "border-rose-300 focus:border-rose-500 focus:ring-rose-200"
@@ -32,7 +35,11 @@ export default function Input({
           </div>
         )}
       </div>
-      {error && <p className="text-xs text-rose-600">{error}</p>}
+      {error && (
+        <p id={errorId} className="text-xs text-rose-600">
+          {error}
+        </p>
+      )}
       {!error && hint && <p className="text-xs text-slate-500">{hint}</p>}
     </div>
   );
