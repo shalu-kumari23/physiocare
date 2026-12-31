@@ -23,7 +23,7 @@ export default defineConfig({
   webServer: {
     command: "node e2e/servers.mjs",
     url: "http://localhost:5174",
-    timeout: 120_000,
+    timeout: 240_000,
     reuseExistingServer: false
   }
 });
