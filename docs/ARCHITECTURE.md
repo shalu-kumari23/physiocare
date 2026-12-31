@@ -46,8 +46,8 @@
 | :--- | :--- | :--- | :--- |
 | `apps/web` | React.js, Vite, Tailwind CSS | Patients, Physiotherapists, Admins | Public therapist discovery, booking UI, Patient/Therapist/Admin dashboards. |
 | `apps/api` | Node.js, Express.js, Mongoose | All PhysioCare clients | Authentication, RBAC, therapist verification workflow, availability calculation, booking lifecycle, notifications, and database access. |
-| `apps/patient-mobile` | React Native, Expo | Patients | Future mobile booking, live visit tracking, and push/in-app notifications. |
-| `apps/therapist-mobile` | React Native, Expo | Physiotherapists | Future mobile schedule management, visit check-in/out, and notifications. |
+| `apps/patient-mobile` | React Native, Expo SDK 58 (TypeScript), SecureStore | Patients | Patient mobile auth, location & address presets, service/therapist discovery, conflict-safe slot booking, appointments, and private care overview. |
+| `apps/therapist-mobile` | React Native, Expo SDK 58 (TypeScript), SecureStore | Physiotherapists | Clinician onboarding & verification status tracking, weekly schedule & blocked dates, service publishing, booking confirmation, and home-visit lifecycle controls. |
 | `docs/` | Markdown | Engineering & Product | Authoritative architecture, roadmap, database schema, and API specifications. |
 
 ---

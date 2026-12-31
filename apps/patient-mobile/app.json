@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "PhysioCare",
+    "slug": "physiocare-patient",
+    "version": "0.6.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "scheme": "physiocare-patient",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F0F9FF"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.physiocare.patient",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "PhysioCare uses your location once with your permission to help fill your home-visit address and discover nearby verified physiotherapists."
+      }
+    },
+    "android": {
+      "package": "com.physiocare.patient",
+      "adaptiveIcon": {
+        "backgroundColor": "#E0F2FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow PhysioCare to use your current location to pre-fill your home-visit address."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#0284C7"
+        }
+      ]
+    ],
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}

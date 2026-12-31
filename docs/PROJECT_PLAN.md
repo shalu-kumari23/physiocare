@@ -69,7 +69,7 @@ This document defines the phased roadmap for building **PhysioCare**, moving sys
 
 ---
 
-## Phase 5: Hardening, Security Review & Testing (Implemented — Awaiting Review)
+## Phase 5: Hardening, Security Review & Testing (Completed)
 
 **Objective:** Prepare **PhysioCare** for staging/production readiness.
 
@@ -83,16 +83,16 @@ This document defines the phased roadmap for building **PhysioCare**, moving sys
 
 ---
 
-## Phase 6: Mobile Applications (`apps/patient-mobile` & `apps/therapist-mobile`)
+## Phase 6: Mobile Applications (`apps/patient-mobile` & `apps/therapist-mobile`) (Implemented)
 
 **Objective:** Deliver dedicated mobile experiences using React Native + Expo consuming the existing `/api/v1` backend.
 
 **Key Tasks:**
-- Scaffold `apps/patient-mobile` (Expo) for patient discovery, booking, status tracking, and push/in-app notifications
-- Scaffold `apps/therapist-mobile` (Expo) for therapist schedule management, visit lifecycle updates (`en_route`, `in_progress`, `completed`), and notifications
-- Share API types/contracts cleanly and test across iOS and Android simulators/devices
+- Built `apps/patient-mobile` (Expo SDK 58, TypeScript) with `expo-secure-store` JWT persistence, role protection (`patient` only), `expo-location` one-time address capture, labeled saved addresses, verified therapist & service discovery, live `/available-slots` booking flow with HTTP `409` refresh recovery, appointments/cancellations, and private medical overview (`Coming Soon` clinical record placeholders)
+- Built `apps/therapist-mobile` (Expo SDK 58, TypeScript) with `expo-secure-store` JWT persistence, role protection (`therapist` only), credential onboarding completion & verification history, availability rules & blocked dates, verification-gated services, booking confirmations & visit lifecycle controls (`confirmed` -> `en_route` -> `in_progress` -> `completed`), Maps launch support, and transparent `Coming Soon` placeholders for earnings payouts and visit OTP
+- Verified TypeScript compilation, Jest + React Native Testing Library component/integration tests, live HTTP backend integration against `apps/api`, and Expo Android bundle compilation
 
-**Exit Criteria:** Both mobile apps interoperate seamlessly with `apps/api` and share consistent business rules with `apps/web`.
+**Exit Criteria:** Both mobile apps interoperate cleanly with `apps/api` and preserve all Phase 1–5 web and backend contracts.
 
 ---
 
